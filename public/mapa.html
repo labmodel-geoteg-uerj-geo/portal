@@ -9,7 +9,7 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     body { margin: 0; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; display: flex; background: #0f172a; overflow: hidden; }
     #map { flex: 1; height: 100vh; z-index: 1; }
-    .sidebar { width: 380px; height: 100vh; background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 58, 138, 0.94) 100%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-right: 1px solid rgba(255, 255, 255, 0.14); color: #f8fafc; padding: 20px; box-sizing: border-box; overflow-y: auto; box-shadow: 6px 0 24px rgba(0, 0, 0, 0.3); z-index: 1000; }
+    .sidebar { width: 380px; height: 100vh; background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 58, 138, 0.94) 100%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-right: 1px solid rgba(255, 255, 255, 0.14); color: #f8fafc; padding: 20px; box-sizing: border-box; overflow-y: auto; box-shadow: 6px 0 24px rgba(0, 0, 0, 0.3); z-index: 1000; transition: all 0.2s ease; }
     .sidebar::-webkit-scrollbar { width: 6px; }
     .sidebar::-webkit-scrollbar-track { background: transparent; }
     .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 8px; }
@@ -17,6 +17,13 @@
     .sidebar-header img { height: 36px; width: auto; background: #ffffff; padding: 3px 6px; border-radius: 6px; }
     .sidebar-header h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: 0.2px; border: none; padding: 0; }
     .sidebar-header span { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .btn-minimizar-sidebar { margin-left: auto; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); color: #f8fafc; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.2s; }
+    .btn-minimizar-sidebar:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn-expandir-sidebar { position: fixed; top: 14px; left: 14px; z-index: 1500; display: none; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.22); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-size: 12.5px; font-weight: 600; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); transition: background 0.2s; }
+    .btn-expandir-sidebar:hover { background: #1e3a8a; }
+    body.sidebar-minimizada .sidebar { display: none; }
+    body.sidebar-minimizada .btn-expandir-sidebar { display: flex; }
+    body.sidebar-minimizada .leaflet-top.leaflet-left { top: 54px; }
     .nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
     .sidebar a.nav-link { display: block; color: #f8fafc; text-decoration: none; padding: 8px 10px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; font-size: 12.5px; font-weight: 500; text-align: center; transition: all 0.2s ease; }
     .sidebar a.nav-link:hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.25); }
@@ -51,10 +58,12 @@
   </style>
 </head>
 <body>
+<button class="btn-expandir-sidebar" type="button" onclick="toggleSidebar(false)" title="Expandir menu de camadas">☰ Menu / Camadas</button>
 <div class="sidebar">
   <div class="sidebar-header">
     <img src="images/logo-labmodel.png" alt="LABMODEL UERJ" onerror="this.style.display='none'">
     <div><h2>IDE LABMODEL / GEOTEG</h2><span>Geografia — UERJ</span></div>
+    <button class="btn-minimizar-sidebar" type="button" onclick="toggleSidebar(true)" title="Minimizar menu">◀</button>
   </div>
   <div class="nav-grid">
     <a class="nav-link" href="index.html">Home</a>
@@ -87,6 +96,10 @@ const fallbackCatalogoUrl = "/js/catalogo.json";
 const geoserverProxy = `${BASE_URL}/api/geoserver`;
 const map = L.map("map").setView([-14.2, -51.9], 4);
 L.control.scale({ metric: true, imperial: false, position: "bottomleft" }).addTo(map);
+function toggleSidebar(minimizar) {
+  document.body.classList.toggle("sidebar-minimizada", minimizar);
+  setTimeout(() => map.invalidateSize(), 150);
+}
 const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(map);
 const sateliteEsri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "Tiles © Esri" });
 const topoMap = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { attribution: "© OpenTopoMap (CC-BY-SA)" });
